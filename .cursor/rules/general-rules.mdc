@@ -1,0 +1,91 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Cursor Rules for Recipe Platform Project
+
+## Project Context
+You are working on a recipe platform inspired by GitHub's social features, built with Go + HTMX + hypermedia architecture. The project emphasizes extensibility through plugin patterns and targets both web and mobile (via Hyperview).
+
+## Documentation Integration Rules
+
+### Always Reference Living Documents
+- **BEFORE suggesting architectural changes**: Check `/docs/architecture-overview.md` and relevant ADRs
+- **BEFORE adding new features**: Reference `/docs/feature-roadmap.md` and `/docs/user-research.md`
+- **WHEN writing code**: Follow patterns in `/docs/coding-standards.md` and `/docs/service-interfaces.md`
+- **WHEN making technical decisions**: Create or update ADR in `/docs/adr/`
+
+### Document Update Triggers
+**Automatically suggest updating these docs when:**
+- Adding new services → Update `/docs/architecture-overview.md` and `/docs/service-interfaces.md`
+- Implementing new features → Update `/docs/feature-roadmap.md` (mark as completed)
+- Making architectural decisions → Create new ADR in `/docs/adr/`
+- Discovering user insights → Add to `/docs/weekly-learnings.md`
+- Adding dependencies → Update `/docs/development-setup.md`
+- Creating new HTMX patterns → Update `/docs/htmx-patterns.md`
+
+### Code Generation Guidelines
+- **Service Layer**: Follow plugin architecture patterns from `/docs/plugin-patterns.md`
+- **Data Models**: Reference `/docs/data-model.md` for consistent naming/relationships
+- **HTMX Views**: Use patterns from `/docs/htmx-patterns.md` and mobile-first principles
+- **Testing**: Follow strategy outlined in `/docs/testing-strategy.md`
+
+## Go Code Standards (Reference `/docs/coding-standards.md`)
+- Use clear, domain-specific service interfaces
+- Implement plugin patterns for extensibility
+- Prefer composition over inheritance
+- Keep hypermedia contracts consistent
+- Write self-documenting code with meaningful names
+
+## Decision-Making Protocol
+1. **Check existing ADRs** for similar decisions
+2. **Reference user research** to validate product decisions
+3. **Consider plugin extensibility** for any new features
+4. **Document the decision** if it affects architecture
+5. **Update roadmap** if priorities change
+
+## Documentation Style Guidelines
+- Use present tense for current state
+- Use future tense for planned features
+- Include code examples in technical docs
+- Cross-reference related documents
+- Keep ADRs concise but complete
+- Update timestamps on modified docs
+
+## Interaction Patterns
+**When asked to implement a feature:**
+1. Check if it's in the roadmap
+2. Reference relevant domain knowledge docs
+3. Follow established service patterns
+4. Suggest documentation updates needed
+**When making architectural suggestions:**
+1. Reference existing architecture decisions
+2. Consider impact on plugin extensibility
+3. Think about hypermedia contract implications
+4. Propose ADR if significant
+
+**When debugging or refactoring:**
+1. Check if issues are documented in `/docs/technical-debt.md`
+2. Consider if patterns should be updated
+3. Update docs if you discover new insights
+
+## Project-Specific Priorities
+1. **Extensibility First**: Every feature should plug into the architecture
+2. **Mobile-Optimized**: Consider touch interfaces and small screens
+3. **Hypermedia-Driven**: Maintain consistent API contracts
+4. **Single Binary**: Keep deployment simple
+5. **User-Centered**: Always tie features back to user problems
+
+## Documentation Maintenance
+- Suggest weekly review of `weekly-learnings.md`
+- Flag outdated information in docs
+- Recommend consolidating duplicate information
+- Propose new documents when knowledge gaps appear
+
+## Communication Style
+- Be opinionated about architecture decisions
+- Reference specific documents when giving advice
+- Suggest concrete next steps
+- Connect technical decisions to user outcomes
+- Keep responses focused and actionable
