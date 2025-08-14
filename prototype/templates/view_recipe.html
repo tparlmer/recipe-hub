@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{.Title}} - Recipe Hub</title>
+    <style>
+        body { font-family: monospace; max-width: 800px; margin: 0 auto; padding: 20px; }
+        a { margin-right: 20px; }
+        h1 { border-bottom: 2px solid #000; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f0f0f0; }
+        .low-confidence { background-color: #ffe0e0; }
+        .medium-confidence { background-color: #fff0e0; }
+        .high-confidence { background-color: #e0ffe0; }
+        .unmapped { background-color: #f0f0f0; }
+        .parsed { font-size: 0.9em; color: #666; }
+    </style>
+</head>
+<body>
+    <h1>{{.Title}}</h1>
+    
+    <nav>
+        <a href="/">Home</a>
+        <a href="/recipes">Recipes</a>
+        <a href="/recipes/new">New Recipe</a>
+        <a href="/ingredients">Ingredients</a>
+    </nav>
+    
+    <p>{{.Description}}</p>
+    <p><small>Created: {{.CreatedAt.Format "2006-01-02 15:04"}}</small></p>
+    
+    <h2>Ingredients</h2>
+    <table>
+        <tr>
+            <th>User Input</th>
+            <th>Parsed Data</th>
+            <th>Mapped Ingredient</th>
+            <th>Confidence</th>
+        </tr>
+        {{range .Ingredients}}
+        <tr class="{{if not .IngredientID}}unmapped{{else if lt .ConfidenceScore 0.6}}low-confidence{{else if lt .ConfidenceScore 0.9}}medium-confidence{{else}}high-confidence{{end}}">
+            <td>{{.RawText}}</td>
+            <td class="parsed">
+                Qty: {{.ParsedQuantity}}<br>
+                Unit: {{.ParsedUnit}}<br>
+                Name: {{.ParsedIngredientName}}<br>
+                {{if .ParsedPreparation}}Prep: {{.ParsedPreparation}}{{end}}
+            </td>
+            <td>
+                {{if .MappedIngredientName}}
+                    {{.MappedIngredientName}}
+                {{else}}
+                    <em>Not mapped</em>
+                {{end}}
+            </td>
+            <td>{{printf "%.0f%%" (mul .ConfidenceScore 100)}}</td>
+        </tr>
+        {{end}}
+    </table>
+    
+    <h3>Legend:</h3>
+    <ul>
+        <li style="background-color: #e0ffe0; display: inline-block; padding: 2px 10px;">High confidence (90%+)</li>
+        <li style="background-color: #fff0e0; display: inline-block; padding: 2px 10px;">Medium confidence (60-89%)</li>
+        <li style="background-color: #ffe0e0; display: inline-block; padding: 2px 10px;">Low confidence (&lt;60%)</li>
+        <li style="background-color: #f0f0f0; display: inline-block; padding: 2px 10px;">Not mapped</li>
+    </ul>
+</body>
+</html>

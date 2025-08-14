@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ingredients - Recipe Hub</title>
+    <style>
+        body { font-family: monospace; max-width: 800px; margin: 0 auto; padding: 20px; }
+        a { margin-right: 20px; }
+        h1 { border-bottom: 2px solid #000; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f0f0f0; }
+        .category { font-weight: bold; background-color: #f8f8f8; }
+        .vegetarian { color: green; }
+        .vegan { color: darkgreen; }
+        .needs-review { background-color: #ffe0e0; margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        select, button { padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Ingredients Catalog</h1>
+    
+    <nav>
+        <a href="/">Home</a>
+        <a href="/recipes">Recipes</a>
+        <a href="/recipes/new">New Recipe</a>
+        <a href="/ingredients">Ingredients</a>
+    </nav>
+    
+    {{if .NeedsReview}}
+    <h2>Ingredients Needing Review</h2>
+    <p>Help improve the system by mapping these ingredients:</p>
+    
+    {{range .NeedsReview}}
+    <div class="needs-review">
+        <strong>User typed:</strong> "{{.RawText}}"<br>
+        <strong>Parsed as:</strong> {{.ParsedIngredientName}}<br>
+        <strong>From recipe:</strong> #{{.RecipeID}}<br>
+        
+        <form action="/ingredients/map" method="POST" style="margin-top: 10px;">
+            <input type="hidden" name="recipe_ingredient_id" value="{{.ID}}">
+            <label>Map to: </label>
+            <select name="ingredient_id">
+                <option value="">-- Select ingredient --</option>
+                {{range $.Ingredients}}
+                <option value="{{.ID}}">{{.Name}} ({{.Category}})</option>
+                {{end}}
+            </select>
+            <button type="submit">Map Ingredient</button>
+        </form>
+    </div>
+    {{end}}
+    {{end}}
+    
+    <h2>All Ingredients</h2>
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Type</th>
+            <th>Dietary</th>
+        </tr>
+        {{$lastCategory := ""}}
+        {{range .Ingredients}}
+        {{if ne .Category $lastCategory}}
+        <tr class="category">
+            <td colspan="5">{{.Category}}</td>
+        </tr>
+        {{$lastCategory = .Category}}
+        {{end}}
+        <tr>
+            <td>{{.Name}}</td>
+            <td>{{.Category}}</td>
+            <td>{{.Description}}</td>
+            <td>{{.NutritionalCategory}}</td>
+            <td>
+                {{if .IsVegan}}
+                <span class="vegan">Vegan</span>
+                {{else if .IsVegetarian}}
+                <span class="vegetarian">Vegetarian</span>
+                {{end}}
+            </td>
+        </tr>
+        {{end}}
+    </table>
+</body>
+</html>

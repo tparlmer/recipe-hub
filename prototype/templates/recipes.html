@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipes - Recipe Hub</title>
+    <style>
+        body { font-family: monospace; max-width: 800px; margin: 0 auto; padding: 20px; }
+        a { margin-right: 20px; }
+        h1 { border-bottom: 2px solid #000; }
+        .recipe { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Recipes</h1>
+    
+    <nav>
+        <a href="/">Home</a>
+        <a href="/recipes">Recipes</a>
+        <a href="/recipes/new">New Recipe</a>
+        <a href="/ingredients">Ingredients</a>
+    </nav>
+    
+    <h2>All Recipes</h2>
+    
+    {{range .}}
+    <div class="recipe">
+        <h3><a href="/recipes/view/{{.ID}}">{{.Title}}</a></h3>
+        <p>{{.Description}}</p>
+        <small>Created: {{.CreatedAt.Format "2006-01-02 15:04"}}</small>
+    </div>
+    {{else}}
+    <p>No recipes yet. <a href="/recipes/new">Create one!</a></p>
+    {{end}}
+</body>
+</html>

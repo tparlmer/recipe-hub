@@ -1,0 +1,12 @@
+# Temporary - remove when moving prototype to main app
+
+# Environment files
+.env
+.env.development
+.env.staging
+.env.production
+.env.local
+
+# Allow test env (contains no real secrets)
+!.env.test
+!.env.example

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipe Hub - Ingredient System Prototype</title>
+    <style>
+        body { font-family: monospace; max-width: 800px; margin: 0 auto; padding: 20px; }
+        a { margin-right: 20px; }
+        h1 { border-bottom: 2px solid #000; }
+    </style>
+</head>
+<body>
+    <h1>Recipe Hub - Three-Table Ingredient System Prototype</h1>
+    
+    <nav>
+        <a href="/">Home</a>
+        <a href="/recipes">Recipes</a>
+        <a href="/recipes/new">New Recipe</a>
+        <a href="/ingredients">Ingredients</a>
+    </nav>
+    
+    <h2>Prototype Overview</h2>
+    <p>This prototype demonstrates the three-table ingredient system:</p>
+    <ul>
+        <li><strong>ingredients</strong> - Normalized ingredient catalog</li>
+        <li><strong>recipe_ingredients</strong> - Preserves user input exactly as typed</li>
+        <li><strong>ingredient_aliases</strong> - Fuzzy matching and synonyms</li>
+    </ul>
+    
+    <h3>Key Features Demonstrated:</h3>
+    <ul>
+        <li>Natural language ingredient input (e.g., "2 cups chickn breast, diced")</li>
+        <li>Automatic ingredient parsing and fuzzy matching</li>
+        <li>Confidence scoring for ingredient matches</li>
+        <li>Review queue for unmapped ingredients</li>
+        <li>Preserves original user input while building normalized data</li>
+    </ul>
+    
+    <h3>Try It Out:</h3>
+    <ol>
+        <li><a href="/recipes/new">Create a new recipe</a> with natural language ingredients</li>
+        <li><a href="/ingredients">Review ingredients</a> that need mapping</li>
+        <li><a href="/recipes">View recipes</a> to see normalized vs raw ingredient data</li>
+    </ol>
+</body>
+</html>

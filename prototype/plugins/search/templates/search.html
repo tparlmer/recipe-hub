@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipe Search - Recipe Hub</title>
+    <style>
+        body { font-family: monospace; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .search-container { display: flex; gap: 20px; }
+        .filters { width: 250px; border: 1px solid #ccc; padding: 15px; }
+        .results { flex: 1; }
+        .search-box { width: 100%; padding: 10px; font-size: 16px; margin-bottom: 20px; }
+        .filter-section { margin-bottom: 20px; }
+        .filter-section h4 { margin: 0 0 10px 0; }
+        .result { border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; }
+        .result h3 { margin: 0 0 10px 0; }
+        .result .meta { color: #666; font-size: 0.9em; }
+        .highlight { background-color: #ffffcc; }
+        .facet { margin: 5px 0; }
+        .facet input { margin-right: 5px; }
+        .count { color: #666; }
+        mark { background-color: #ffeb3b; padding: 2px; }
+    </style>
+</head>
+<body>
+    <h1>Recipe Search</h1>
+    
+    <form method="GET" action="/search">
+        <input type="text" name="q" value="{{.Query}}" placeholder="Search recipes..." class="search-box" autofocus>
+        
+        <div class="search-container">
+            <div class="filters">
+                <h3>Filters</h3>
+                
+                {{if .Facets.category}}
+                <div class="filter-section">
+                    <h4>Category</h4>
+                    {{range .Facets.category}}
+                    <div class="facet">
+                        <label>
+                            <input type="checkbox" name="category" value="{{.Value}}" 
+                                {{if index $.Filters "category"}}
+                                    {{range $cat := index $.Filters "category"}}
+                                        {{if eq $cat .Value}}checked{{end}}
+                                    {{end}}
+                                {{end}}>
+                            {{.Value}} <span class="count">({{.Count}})</span>
+                        </label>
+                    </div>
+                    {{end}}
+                </div>
+                {{end}}
+                
+                {{if .Facets.dietary}}
+                <div class="filter-section">
+                    <h4>Dietary</h4>
+                    {{range .Facets.dietary}}
+                    <div class="facet">
+                        <label>
+                            <input type="checkbox" name="dietary" value="{{.Value}}"
+                                {{if index $.Filters "dietary"}}
+                                    {{range $diet := index $.Filters "dietary"}}
+                                        {{if eq $diet .Value}}checked{{end}}
+                                    {{end}}
+                                {{end}}>
+                            {{.Value}} <span class="count">({{.Count}})</span>
+                        </label>
+                    </div>
+                    {{end}}
+                </div>
+                {{end}}
+                
+                <div class="filter-section">
+                    <h4>Cook Time</h4>
+                    <select name="max_time">
+                        <option value="">Any time</option>
+                        <option value="15" {{if eq (index .Filters "max_time" 0) "15"}}selected{{end}}>Under 15 min</option>
+                        <option value="30" {{if eq (index .Filters "max_time" 0) "30"}}selected{{end}}>Under 30 min</option>
+                        <option value="60" {{if eq (index .Filters "max_time" 0) "60"}}selected{{end}}>Under 1 hour</option>
+                    </select>
+                </div>
+                
+                <button type="submit">Apply Filters</button>
+            </div>
+            
+            <div class="results">
+                <h3>Results {{if .Query}}for "{{.Query}}"{{end}}</h3>
+                
+                <div id="search-results">
+                    {{template "search_results.html" .Results}}
+                </div>
+            </div>
+        </div>
+    </form>
+    
+    <script>
+        // Auto-submit form when filters change
+        document.querySelectorAll('input[type="checkbox"], select').forEach(function(el) {
+            el.addEventListener('change', function() {
+                this.form.submit();
+            });
+        });
+    </script>
+</body>
+</html>

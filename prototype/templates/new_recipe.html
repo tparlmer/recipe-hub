@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Recipe - Recipe Hub</title>
+    <style>
+        body { font-family: monospace; max-width: 800px; margin: 0 auto; padding: 20px; }
+        a { margin-right: 20px; }
+        h1 { border-bottom: 2px solid #000; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input[type="text"], textarea { width: 100%; padding: 5px; margin-top: 5px; }
+        textarea { height: 200px; }
+        button { margin-top: 20px; padding: 10px 20px; }
+        .help { font-size: 0.9em; color: #666; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Create New Recipe</h1>
+    
+    <nav>
+        <a href="/">Home</a>
+        <a href="/recipes">Recipes</a>
+        <a href="/recipes/new">New Recipe</a>
+        <a href="/ingredients">Ingredients</a>
+    </nav>
+    
+    <form action="/recipes/create" method="POST">
+        <label for="title">Recipe Title:</label>
+        <input type="text" id="title" name="title" required>
+        
+        <label for="description">Description:</label>
+        <input type="text" id="description" name="description">
+        
+        <label for="ingredients">Ingredients (one per line):</label>
+        <textarea id="ingredients" name="ingredients" required placeholder="2 cups chicken breast, diced
+1 tablespoon olive oil
+3 cloves garlic, minced
+1 large onion, sliced thin"></textarea>
+        <div class="help">
+            Enter ingredients naturally as you would write them. The system will parse and match them automatically.
+            Examples:
+            - "2 cups chickn breast, diced" (handles typos)
+            - "1 lb hamburger meat" (recognizes aliases)
+            - "3-4 Roma tomatoes, chopped" (handles ranges)
+        </div>
+        
+        <button type="submit">Create Recipe</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{{range .}}
+<div class="result">
+    <h3><a href="/recipes/view/{{.RecipeID}}">{{.Title}}</a></h3>
+    <p>{{.Description}}</p>
+    
+    <div class="meta">
+        {{if .CookTime}}Cook time: {{.CookTime}} minutes • {{end}}
+        {{if .Dietary}}Dietary: {{range .Dietary}}{{.}} {{end}}• {{end}}
+        Score: {{printf "%.0f" .Score}}
+    </div>
+    
+    {{if .Highlights}}
+    <div class="highlights">
+        {{range .Highlights}}
+        <p>...{{.}}</p>
+        {{end}}
+    </div>
+    {{end}}
+</div>
+{{else}}
+<p>No recipes found. Try adjusting your search or filters.</p>
+{{end}}
