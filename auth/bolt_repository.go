@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"path/filepath"
 	"time"
 
 	"github.com/boltdb/bolt"
@@ -23,29 +22,27 @@ type BoltAuthRepository struct {
 }
 
 func NewBoltAuthRepository(dbPath string) (*BoltAuthRepository, error) {
-	// During testing log to stdout
-	dbPath := filepath.Join(dataDir, "users.db")
+	// Open database with the provided path
 	db, err := bolt.Open(dbPath, 0600, &bolt.Options{Timeout: 1 * time.Second})
 	if err != nil {
-		// TODO: Add logging
-		return nil, err
+		return nil, fmt.Errorf("failed to open database: %w", err)
 	}
 
-	// Create users bucket
+	// Create both buckets in a single transaction
 	err = db.Update(func(tx *bolt.Tx) error {
-		_, err := tx.CreateBucketIfNotExists([]byte("users"))
-		return err
-	})
-	// Create username_index bucket
-	// TODO: review utility of username index
-	err = db.Update(func(tx *bolt.Tx) error {
-		_, err := tx.CreateBucketIfNotExists([]byte("username_index"))
-		return err
+		// Create users bucket
+		if _, err := tx.CreateBucketIfNotExists([]byte("users")); err != nil {
+			return fmt.Errorf("failed to create users bucket: %w", err)
+		}
+		// Create username_index bucket for fast username lookups
+		if _, err := tx.CreateBucketIfNotExists([]byte("username_index")); err != nil {
+			return fmt.Errorf("failed to create username_index bucket: %w", err)
+		}
+		return nil
 	})
 
 	if err != nil {
-		// TODO: Add structured logging with go-kit/log
-		fmt.Printf("Error creating users bucket")
+		// Clean up on error
 		db.Close()
 		return nil, err
 	}
@@ -60,7 +57,7 @@ func (s *BoltAuthRepository) Close() error {
 	err := s.usersDB.Close()
 	if err != nil {
 		// TODO: Add structured logging with log.Logger from go-kit/log
-		fmt.Printf("Error closing users database")
+		fmt.Printf("Error closing users database: %v\n", err)
 		return err
 	}
 	return nil
@@ -101,6 +98,11 @@ func (s *BoltAuthRepository) CreateUser(ctx context.Context, user *User) error {
 
 // GetUserByUsername retreives a user by username
 func (s *BoltAuthRepository) GetUserByUsername(ctx context.Context, username string) (*User, error) {
+	// Check context before starting operation
+	if err := ctx.Err(); err != nil {
+		return nil, fmt.Errorf("context cancelled: %w", err)
+	}
+
 	var user User
 	err := s.usersDB.View(func(tx *bolt.Tx) error {
 		indexBucket := tx.Bucket([]byte("username_index"))
@@ -126,8 +128,12 @@ func (s *BoltAuthRepository) GetUserByUsername(ctx context.Context, username str
 }
 
 // GetUserByID retrieves a user by ID
-// Read only operations do not need to be wrapped in a closure
 func (s *BoltAuthRepository) GetUserByID(ctx context.Context, userID string) (*User, error) {
+	// Check context before starting operation
+	if err := ctx.Err(); err != nil {
+		return nil, fmt.Errorf("context cancelled: %w", err)
+	}
+
 	var user User
 	err := s.usersDB.View(func(tx *bolt.Tx) error {
 		usersBucket := tx.Bucket([]byte("users"))
@@ -147,6 +153,11 @@ func (s *BoltAuthRepository) GetUserByID(ctx context.Context, userID string) (*U
 
 // UpdateUser updates an existing user
 func (s *BoltAuthRepository) UpdateUser(ctx context.Context, user *User) error {
+	// Check context before starting operation
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("context cancelled: %w", err)
+	}
+
 	return s.usersDB.Update(func(tx *bolt.Tx) error {
 		usersBucket := tx.Bucket([]byte("users"))
 		indexBucket := tx.Bucket([]byte("username_index"))
@@ -165,6 +176,13 @@ func (s *BoltAuthRepository) UpdateUser(ctx context.Context, user *User) error {
 		err = usersBucket.Put([]byte(user.UserID), encodedUser)
 		if err != nil {
 			return err
+		}
+
+		// Check context again before potentially expensive index update
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("context cancelled during update: %w", ctx.Err())
+		default:
 		}
 
 		// Update username index if username changed
@@ -189,6 +207,11 @@ func (s *BoltAuthRepository) UpdateUser(ctx context.Context, user *User) error {
 
 // DeleteUser removes a user from the store
 func (s *BoltAuthRepository) DeleteUser(ctx context.Context, id string) error {
+	// Check context before starting operation
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("context cancelled: %w", err)
+	}
+
 	return s.usersDB.Update(func(tx *bolt.Tx) error {
 		usersBucket := tx.Bucket([]byte("users"))
 		indexBucket := tx.Bucket([]byte("username_index"))
@@ -199,7 +222,7 @@ func (s *BoltAuthRepository) DeleteUser(ctx context.Context, id string) error {
 			return ErrUserNotFound
 		}
 
-		// Delete user form users bucket
+		// Delete user from users bucket
 		err := usersBucket.Delete([]byte(id))
 		if err != nil {
 			return err
@@ -216,4 +239,21 @@ func (s *BoltAuthRepository) DeleteUser(ctx context.Context, id string) error {
 }
 
 // ListUsers returns a slice of all users
-func (s *BoltAuthRepository) ListUsers(ctx context.Context) ([]*User, error)
+// func (s *BoltAuthRepository) ListUsers(ctx context.Context) ([]*User, error) {
+// 	var users []*User
+// 	err := s.usersDB.View(func(tx *bolt.Tx) error {
+// 		b := tx.Bucket([]byte("users"))
+// 		return b.ForEach(func(k, v []byte) error {
+// 			var user User
+// 			if err := json.Unmarshal(v, &user); err != nil {
+// 				return err
+// 			}
+// 			users = append(users, user)
+// 			return nil
+// 		})
+// 	})
+// 	if err != nil {
+// 		return nil, err
+// 	}
+// 	return users, nil
+// }

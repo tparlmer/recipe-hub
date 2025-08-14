@@ -13,14 +13,14 @@ import "time"
 // 7. Handler renders HTML using user from context
 
 type Claims struct {
-	UserID    int       `json:"user_id"`
+	UserID    string    `json:"user_id"`  // Changed to string
 	Email     string    `json:"email"`
 	ExpiresAt time.Time `json:"exp"`
 	IssuedAt  time.Time `json:"iat"`
 }
 
 type Manager interface {
-	Generate(userID int, email string) (string, error)
+	Generate(userID string, email string) (string, error)  // Changed to string
 	Validate(tokenString string) (*Claims, error)
 	// Refresh(tokenString string) (string, error)
 }

@@ -1,20 +1,20 @@
 package config
 
-type Config struct {
-	// Server
-	Port
-	Environment
+// type Config struct {
+// 	// Server
+// 	Port
+// 	Environment
 
-	// Auth
-	Auth AuthConfig
+// 	// Auth
+// 	Auth AuthConfig
 
-	// Database -separate DBs per service
-	AuthDB   DatabaseConfig
-	RecipeDB DatabaseConfig
-}
+// 	// Database -separate DBs per service
+// 	AuthDB   DatabaseConfig
+// 	RecipeDB DatabaseConfig
+// }
 
-type AuthConfig struct {
-}
+// type AuthConfig struct {
+// }
 
-type DatabaseConfig struct {
-}
+// type DatabaseConfig struct {
+// }

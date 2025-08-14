@@ -21,9 +21,9 @@ func NewJWTManager(secret string, expiry, refreshExpiry time.Duration) *JWTManag
 }
 
 // Generates a JWT
-func (m *JWTManager) Generate(userID int, email string) (string, error) {
+func (m *JWTManager) Generate(userID string, email string) (string, error) {
 	claims := jwt.MapClaims{
-		"user_id": userID,
+		"user_id": userID,  // Now accepts string
 		"email":   email,
 		"exp":     time.Now().Add(m.expiry).Unix(),
 		"iat":     time.Now().Unix(),
@@ -46,7 +46,7 @@ func (m *JWTManager) Validate(tokenString string) (*Claims, error) {
 
 	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
 		return &Claims{
-			UserID: int(claims["user_id"].(float64)),
+			UserID: claims["user_id"].(string),  // Now expects string
 			Email:  claims["email"].(string),
 		}, nil
 	}
