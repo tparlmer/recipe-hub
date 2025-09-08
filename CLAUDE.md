@@ -53,3 +53,31 @@ The `docs/` directory contains:
 ## Mission
 
 Recipe Hub aims to be "the most feature rich and crash resistant recipe and cooking application available on the internet" with a focus on enabling food creators to monetize their recipes through various export formats (PDF, EPUB, JSON).
+
+## Important: UTF-8 Encoding Requirements
+
+When creating or editing any file in this repository, especially CLAUDE.md files:
+
+1. **ALWAYS use standard ASCII characters for arrows and symbols**:
+   - Use `->` or `→` (Unicode U+2192) for right arrows
+   - Use `<-` or `←` (Unicode U+2190) for left arrows  
+   - Use `=>` for implies/fat arrow
+   - Avoid any non-standard or ambiguous Unicode characters
+
+2. **NEVER use special characters that might not render properly**:
+   - Avoid em-dashes, use `--` instead
+   - Use standard quotes `"` and `'` instead of smart quotes
+   - Use standard ASCII for diagrams and flowcharts
+
+3. **Test file encoding**:
+   - All files must be valid UTF-8
+   - IDE tools like Zed, VS Code, and others must be able to read the files
+   - If unsure, stick to basic ASCII characters (0-127)
+
+4. **Common problem characters to avoid**:
+   - Broken arrow: � (often appears when copy-pasting)
+   - Smart quotes: "" '' 
+   - Em/en dashes: — –
+   - Special spaces: non-breaking spaces, zero-width spaces
+
+This ensures all documentation remains accessible across different development environments and IDEs.

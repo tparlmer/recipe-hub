@@ -64,7 +64,8 @@ func NewRecipeService(
 **Key Domain Services:**
 - `RecipeService` - Recipe CRUD, search, scaling
 - `IngredientService` - Ingredient normalization, substitutions
-- `UserService` - User profiles, preferences, authentication
+- `AuthService` - Authentication, authorization, token management
+- `UserService` - User profiles, preferences
 - `MealPlanService` - Meal planning, shopping lists
 - `SocialService` - Following, sharing, reviews
 - `RecommendationService` - Personalized recipe suggestions
@@ -289,6 +290,8 @@ func InitializeServices(cfg Config) (*ServiceRegistry, error) {
     userRepo := NewPostgresUserRepository(db)
 
     // Domain services
+    tokenManager := token.NewJWTManager(cfg.JWTSecret, cfg.JWTExpiry)
+    authService := NewAuthService(userRepo, tokenManager, cfg.BcryptCost)
     recipeService := NewRecipeService(recipeRepo, eventBus)
     userService := NewUserService(userRepo, eventBus)
     ingredientService := NewIngredientService(recipeRepo)
@@ -297,6 +300,7 @@ func InitializeServices(cfg Config) (*ServiceRegistry, error) {
     mealPlanService := NewMealPlanService(recipeService, userService, eventBus)
 
     // Register all services
+    registry.Register("auth", authService)
     registry.Register("recipes", recipeService)
     registry.Register("users", userService)
     registry.Register("mealplans", mealPlanService)

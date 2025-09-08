@@ -10,3 +10,46 @@
 # Allow test env (contains no real secrets)
 !.env.test
 !.env.example
+
+# Go binary
+recipe-hub
+
+# Database files
+data/
+*.db
+*.bolt
+
+# IDE specific files
+.cursor/
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Test files
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# Temporary files
+*.tmp
+*.log
+cookies.txt
+
+# Air hot reload
+tmp/
+.air.toml
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Vendor directory (if using vendoring)
+vendor/
+
+# Build artifacts
+dist/
+build/
